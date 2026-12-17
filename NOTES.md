@@ -1,0 +1,85 @@
+# Notes
+
+**Done:** the law read clause by clause, the worked case by hand, map data saved, plan written.
+**Evidence:** `law/` (sources), `data/overture/` (map), the rule table in PLAN.md.
+**Next:** the real plot, then build in a new session.
+
+## Where the agent broke
+
+1. **Empty locations.** A loop relied on bash splitting words. The shell here is zsh, which does not, so a batch of map queries went out with no location. *Caught:* the next tool rejected its area setting with a clear error. *Rule:* pass arguments one by one, and print the first request before sending a batch.
+2. **Blamed the servers first.** The errors from that batch looked like server faults. Some were ours. *Rule:* on a 400, read our own request before the server's status.
+3. **Open space was half the rule.** The answer gave 4.5% and left out the 30% minimum, which decides until 6.67 times the plot. The clause had been read. *Caught:* by Devdatta, with a second session. *Rule:* when a clause says "but not less than", the other rule goes in the same line.
+4. **Parking was wrong.** The answer said one space per condo unit. The 60 m² trigger is one clause earlier, in 83. Only 84 had been read. *Caught:* same review. *Rule:* read the clause that says who a rule applies to before the one that says how much.
+5. **Other points the last answer missed:** frontage of 16 m or 30 m for a road to count, 500 m measured from the platform, 12 m of frontage and a fire road for towers, plots on two roads. *Caught:* same review.
+6. **A file named from a guess.** An ordinance was saved as "Benjakitti" because of a search summary. It was about Kanlapaphruek Road. *Caught:* on reading its first line. *Rule:* name a source after opening it.
+7. **Nearly used a repealed limit.** The 2004 ordinance caps the area east of Ratchadaphisek at 45 m. A 2014 amendment repealed it. *Caught:* by looking for later versions on the council's list. *Rule:* no local limit goes in without a search for its amendments.
+8. **Found the 2026 amendment late.** The 2013 plan had been called current before the list of its amendments was checked. A search summary even said no such ordinance existed. *Caught:* on the architects association's index. It changes only factories, so no number moved. *Rule:* check the index of amendments first, news second.
+9. **An empty search was nearly read as "nothing there".** Some Gazette files extract as garbage, so searching them for "80 units" found nothing. *Caught:* the text looked wrong, so the pages were read as images. *Rule:* check that the text is readable before trusting a search of it.
+10. **The tower broke a rule in our own table.** Design B was 28 by 28 m. Its fire road took all 816 m² of open ground, so nothing was left to plant, and rule 4 asks for half. Each rule had been checked alone, never together. *Caught:* by the second review. *Rule:* add up the ground. Building, fire road, garden and entrance must equal the plot.
+11. **A rule was missing.** Ordinance clauses 52 (6) and 53 ask for a 12 m forecourt when a building is not beside the road. Only parts (1) and (2) of clause 52 had made it into the table. *Caught:* by the second review. *Rule:* go through a clause part by part and write down why each one is in or out.
+12. **Agreement was taken as proof.** The plan said "this matches the other session's numbers" about the tower in point 10. Both had left out the same rule. *Caught:* same review. *Rule:* two matching answers prove nothing unless both checked every rule.
+
+## What failed or stayed closed
+
+- Public map servers: ten well formed requests to three servers, no data. Cause not found. Two early ones were answered "at capacity".
+- The city planning site and its map: a bot check. Not worked around.
+- The aviation authority: refuses downloads. So Don Mueang stays "not checked".
+
+## Corrected from the other session
+
+- The rough slope model assumed floors at least 12 m deep without saying so. It also had no planted ground and no parapet. Our first correction missed the planted ground too, so it was wrong as well. With all three, the slope decides up to 35 m deep on a 16 m road and up to 40 m on a 10 or 12 m road. Tables in PLAN.md.
+- Setbacks that change storey by storey would give a tower an illegal base.
+- The second review had the limit on floor 19. With the height slope it is floor 20.
+
+## Measurements
+
+| What | Asok | Phrom Phong |
+|---|---|---|
+| Buildings in the file | 1,034 | 1,099 |
+| With a height or floor count | 280 (27%) | 54 (5%) |
+| Height now from satellite, 2 m or more | 708 | 987 |
+| Still no useful height | 46 | 58 |
+| Car roads | 365 | 270 |
+| With a width | 0 | 0 |
+| Station platform outlines | 2 | 2 |
+
+Area: about 900 by 900 m each. Source: Overture Maps, release 2026-12-16.0. Building sources inside it: OpenStreetMap, Google Open Buildings, Microsoft. Credit all of them on the page.
+
+Satellite heights: Google Open Buildings 2.5D Temporal, 2023, tile `30e2c_2023_06_30/tile_wHHmRWWfT5c.tif` in the public bucket `open-buildings-temporal-data`, band 2. For each building we keep the 90th percentile of the pixels inside its outline. Licence: CC BY 4.0 or ODbL, our choice. Credit Google on the page. `data/heights/` maps the Overture building id to metres.
+
+| Against 334 known heights | Typical miss | Mean miss |
+|---|---|---|
+| Satellite | 5.0 m | 12.2 m |
+| Flat guess, 4 storeys | 6.4 m | 23.0 m |
+
+Known heights are OpenStreetMap heights, or floors times 3.2 m.
+
+Phrom Phong covers only the lower part of Sukhumvit 39. A plot further north needs a new download.
+
+## Facts for the write up (Devdatta writes it)
+
+- Clock started 17 December 2026, 17:23 IST. Deadline 19 December, 17:23 IST.
+- The 2013 plan says "five years" in its first clause and is still the law.
+- Height is measured two ways in two rules.
+- On a 40 by 40 m plot the garden, not the 6 m setback, sets the size of the tower: 608 m² a floor, not 784.
+- A tower has room for about three quarters of its floor area as homes and shared space. About a quarter goes to parking, by our assumption.
+- On a 16 m road without a station, P.3 stops a condo at 10,000 m², before the 7 times limit on a 1,600 m² plot.
+- Road width is missing from all 635 car roads in the map data.
+
+## Law files
+
+| File | What it is | From |
+|---|---|---|
+| plan-2556-gazette.pdf | 2013 city plan with the correction notice | download.asa.or.th |
+| plan-2569-ordinance.pdf | 2026 amendment, factories only | download.asa.or.th |
+| plan-2556-asa-summary-table.pdf | Summary table, not used as a source | download.asa.or.th |
+| city-planning-act-2562.pdf | 2019 Act, section 111 | yotathai.org |
+| mr33, mr55 (consolidated), mr69, mr71, mr72 | Building regulations. 71 is waste water, 72 is solar panels | download.asa.or.th |
+| mr7-2517-parking-consolidated-to-mr64.pdf | Parking regulation | download.asa.or.th |
+| bma-ordinance-2544.pdf | Bangkok building ordinance 2001 | download.asa.or.th |
+| bma-benjakitti-2547.pdf, bma-benjakitti-amend2-2557.pdf | Park area, and its 2014 repeal | ASA, bmc.go.th |
+| bma-ratchadaphisek-khlongtoei-2530.pdf | 15 m strip, 1987 (scan) | bmc.go.th |
+| eia-notice-2566.pdf, eia-notice-2-2568.pdf | Environmental review | download.asa.or.th |
+| suvarnabhumi-airspace-2551.pdf | Airport zone | ratchakitcha.soc.go.th |
+
+Text copies that came out garbled were deleted. Read those PDFs as images.

@@ -1,0 +1,90 @@
+# Decisions
+
+Each one: the call, the reason, what was rejected, what would change it. "Mine" is Devdatta's call. "Proposed" waits for a yes.
+
+## D1. Zone: P.3, with Y.10 as the fallback (mine, 17 December)
+- **Call:** P.3. If no real P.3 plot is found on the city map by 21:00 on 17 December, ship Y.10 near Sukhumvit 39. The first cutoff was 18:41; Devdatta moved it the same evening.
+- **In the meantime:** step 1 does not need the zone, so it is built on the Phrom Phong map. The zone's numbers sit in one table, so the switch is a change of data. One zone ships.
+- **Reason:** in P.3 road width and distance to a station change what a condo can be, so the rules visibly matter. For the fallback, the Phrom Phong map data is already downloaded.
+- **Rejected:** Y.10 first. Its zone rules have no condo size steps.
+- **Would change it:** no confirmed plot in time. The Y.10 spot rests on a sale listing. Devdatta checks it on the city map too.
+
+## D2. The law is the 2013 plan with its 2026 amendment
+- **Reason:** section 111 of the 2019 Act keeps it in force. The ordinance of 13 March 2026 amends it and touches only factories.
+- **Rejected:** the 4th revision. It has no legal force yet.
+- **Would change it:** a new plan in the Gazette.
+
+## D3. Where two texts differ, use the stricter one
+- **Reason:** open space is 30% of the plot in the ordinance and Regulation 33, and 30% of the largest floor in Regulation 55. The plot is the larger base.
+- **Rejected:** picking the text that allows more.
+- **Would change it:** a written ruling from the city.
+
+## D4. Choose the building class first, then go storey by storey
+- **Reason:** the 6 m rule applies to the whole tower from the ground up.
+- **Rejected:** a setback that grows with height. It would draw an illegal base.
+
+## D5. Parking inside the building counts as floor area
+- **Reason:** the definition counts every floor people can use. Plan clause 54 exempts only extra public parking.
+- **Status:** our reading, labelled as an assumption in the tool. No ruling found.
+- **Would change it:** a ruling from the Department of Public Works.
+
+## D6. Map data ships as a file
+- **Reason:** ten well formed requests to three public map servers returned no data on 17 December. Overture release 2026-12-16.0 downloaded without trouble.
+- **Rejected:** live queries from the page.
+- **Cost:** outside the shipped area there is no city around the plot.
+
+## D7. Road width is asked, not read from the map
+- **Reason:** 0 of 365 car roads at Asok and 0 of 270 at Phrom Phong have a width in the data. Width decides most rules.
+- **Rejected:** guessing from the road class.
+
+## D8. "Not checked" is its own state
+- **Reason:** a missing check shown as a pass could cost the user money.
+- **Applies to:** Don Mueang height zone, other roadside ordinances, zone outside the confirmed spot.
+
+## D9. A 1.2 m parapet counts towards the height slope (accepted)
+- **Reason:** the slope is measured to the top of the building.
+- **Would change it:** a ruling. It is an assumption and is labelled as one.
+
+## D10. Floor area bonuses are left out
+- **Reason:** each depends on a promise the tool cannot check.
+
+## D11. Research and building are separate sessions (mine)
+- **Reason:** the transcripts asked for are the research and planning ones, unedited. Code written in the same session could not be taken out later.
+
+## D12. Only the access key is removed from the transcripts
+- **Reason:** we are told to keep it private. The doc says it was removed.
+- **Rejected:** sharing it, or any other edit.
+
+## D13. Stack: one Three.js scene (mine)
+- **Condition:** the top view reads as a real map from step 1, with street and station names from our file, a scale bar, a north arrow and a box for a Google Maps coordinate.
+- **Rejected:** MapLibre with Three.js on top. It needs a tile server.
+
+## D14. The fire road is not planted ground (mine, our reading)
+- **Reason:** Regulation 33 clause 3 asks for a driving surface. The plan asks for ground that soaks up water, to plant trees.
+- **Effect:** the tower on the worked plot goes from 784 to about 608 m² a floor.
+- **Would change it:** a ruling that planted paving counts.
+
+## D15. Planted ground is half of the required open space (mine, our reading)
+- **Reason:** the plan sets the open space as a minimum, then says half "of the open space". We read it as half of that minimum. No ruling found.
+- **Rejected:** half of all ground left open. The biggest tower on the worked plot would fall to about 7,360 m² with floors at least 12 m deep, less than the low design.
+- **Shown as:** our reading, with a line beside it that a stricter reading would make the tower smaller.
+- **Would change it:** a ruling, or an architect who files in Bangkok.
+
+## D16. Garden along one side, not a ring
+- **Reason:** same floor size, a garden 6.3 m wide instead of 1.64 m, and the entrance does not cross it.
+- **Rejected:** a square tower in the middle. With its entrance it is 10 m² short of planted ground.
+
+## D17. 30 m² per parking space (assumption)
+- **Reason:** bay plus half the lane is 19.2 m² by the ordinance. The rest is ramps, columns and turning.
+- **Shown as:** "about X of your Y m² goes to parking", with the assumption beside it.
+
+## D18. Satellite heights fill the gaps
+- **Reason:** Google Open Buildings 2.5D Temporal, 2023, free under CC BY 4.0. On 334 buildings with a known height its typical miss is 5.0 m and its mean miss 12.2 m. A flat four storey guess misses by 6.4 m and 23.0 m.
+- **Rejected:** a flat guess for all.
+- **Limits:** low on towers over 90 m, and nothing built after 2023. Always drawn as an estimate.
+
+## D19. CLAUDE.md goes public (mine)
+- **Changed:** two lines. The email came out, and the line on a private repository now says public, because the brief asks for it.
+
+## Open
+- The real plot: its corners, road and zone.
