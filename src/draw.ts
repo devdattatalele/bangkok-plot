@@ -36,14 +36,15 @@ export function listen(scene: CityScene, { plot, change, hover }: Hooks) {
     (e) => {
       fingers.add(e.pointerId);
       down = fingers.size === 1 && e.button === 0 ? { x: e.clientX, y: e.clientY } : null;
-      const { corners, closed } = plot();
+      const { corners, sides, closed } = plot();
       if (!closed || !down) return;
       let corner = nearest(e, corners, reachOf(e));
       if (corner < 0) {
         const side = nearest(e, middles(corners), reachOf(e) * 0.8);
         if (side < 0) return;
         corner = side + 1;
-        change({ corners: corners.toSpliced(corner, 0, middles(corners)[side]), closed });
+        // Both halves of a side face what the whole side faced.
+        change({ corners: corners.toSpliced(corner, 0, middles(corners)[side]), sides: sides.toSpliced(corner, 0, sides[side]), closed });
       }
       const at = scene.ground(e.clientX, e.clientY);
       if (!at) return;
@@ -56,10 +57,10 @@ export function listen(scene: CityScene, { plot, change, hover }: Hooks) {
   );
 
   el.addEventListener('pointermove', (e) => {
-    const { corners, closed } = plot();
+    const { corners, sides, closed } = plot();
     const at = scene.ground(e.clientX, e.clientY);
     if (dragging) {
-      if (at) change({ corners: corners.with(dragging.corner, [at[0] + dragging.dx, at[1] + dragging.dy]), closed });
+      if (at) change({ corners: corners.with(dragging.corner, [at[0] + dragging.dx, at[1] + dragging.dy]), sides, closed });
       return;
     }
     if (!closed) hover(e.pointerType === 'mouse' ? at : null);
@@ -82,23 +83,27 @@ export function listen(scene: CityScene, { plot, change, hover }: Hooks) {
       if (corners.length >= 3 && (again === 0 || again === corners.length - 1)) finish();
       return;
     }
-    change({ corners: [...corners, at], closed });
+    change({ corners: [...corners, at], sides: [], closed });
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
 
   el.addEventListener('dblclick', (e) => {
     if (e.timeStamp - finished < 600) return; // the double click that finished the outline must not also remove a corner
-    const { corners, closed } = plot();
+    const { corners, sides, closed } = plot();
     const corner = closed ? nearest(e, corners, 12) : -1;
-    if (corner >= 0 && corners.length > 3) change({ corners: corners.toSpliced(corner, 1), closed });
+    if (corner < 0 || corners.length <= 3) return;
+    // The two sides at this corner become one. If either faced a road, the new one does.
+    const before = (corner - 1 + sides.length) % sides.length;
+    const joined = [sides[before], sides[corner]].find((s) => s.kind === 'road') ?? sides[before];
+    change({ corners: corners.toSpliced(corner, 1), sides: sides.with(before, joined).toSpliced(corner, 1), closed });
   });
 
   addEventListener('keydown', (e) => {
     const { corners, closed } = plot();
     if (closed || e.target instanceof HTMLInputElement) return;
     if (e.key === 'Enter') finish();
-    if (e.key === 'Backspace') change({ corners: corners.slice(0, -1), closed });
+    if (e.key === 'Backspace') change({ corners: corners.slice(0, -1), sides: [], closed });
   });
 
   function finish() {
@@ -106,7 +111,7 @@ export function listen(scene: CityScene, { plot, change, hover }: Hooks) {
     if (corners.length < 3) return;
     finished = performance.now();
     hover(null);
-    change({ corners, closed: true });
+    change({ corners, sides: [], closed: true });
   }
   return { finish };
 }

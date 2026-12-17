@@ -1,14 +1,17 @@
 // Everything flat on top of the 3D picture: street and station names, the outline, its corners and lengths.
 import { distance, type Pt } from './geo.ts';
+import type { SideInput } from './link.ts';
 import type { CityMap, Road } from './map.ts';
 import type { CityScene, Screen } from './scene.ts';
 
-export type Plot = { corners: Pt[]; closed: boolean };
+/** Side i runs from corner i to corner i + 1. An outline that is still open has no sides yet. */
+export type Plot = { corners: Pt[]; sides: SideInput[]; closed: boolean };
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", Thonburi, sans-serif';
 const INK = '#1d232c';
 const QUIET = '#59616d';
 const FAIL = '#c8102e';
+const PICKED = '#1f6fd1';
 const RANK = ['primary', 'tertiary', 'residential'];
 
 type Walk = { text: string; rank: number; length: number; at: (s: number) => Pt };
@@ -40,7 +43,7 @@ export function createOverlay(host: HTMLElement, map: CityMap) {
     .map(walk)
     .sort((a, b) => a.rank - b.rank || b.length - a.length);
 
-  return function paint(scene: CityScene, plot: Plot, broken: boolean, cursor: Pt | null, pin: Pt | null) {
+  return function paint(scene: CityScene, plot: Plot, broken: boolean, cursor: Pt | null, pin: Pt | null, picked: number | null) {
     const [w, h] = [host.clientWidth, host.clientHeight];
     const ratio = Math.min(devicePixelRatio, 2);
     if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
@@ -90,10 +93,14 @@ export function createOverlay(host: HTMLElement, map: CityMap) {
       let n = [-(b[1] - a[1]) / long, (b[0] - a[0]) / long];
       if (n[0] * (mid[0] - centre[0]) + n[1] * (mid[1] - centre[1]) < 0) n = [-n[0], -n[1]];
       for (let d = 0; d <= long; d += 12) taken.push({ x: a[0] + ((b[0] - a[0]) * d) / long, y: a[1] + ((b[1] - a[1]) * d) / long, r: 8 });
-      const label: Screen = [mid[0] + n[0] * 34, mid[1] + n[1] * 18];
+      const side = plot.sides[i];
+      const faces = !side || side.kind === 'neighbour' ? '' : `${side.kind === 'road' ? 'road' : 'water'}${side.width ? ` ${side.width} m${side.kind === 'road' && (side.planned ?? 0) > side.width ? `, ${side.planned} m planned` : ''}` : ', how wide?'}`;
+      ctx.font = `600 12px ${FONT}`;
+      const half = ctx.measureText(faces || '00.0 m').width / 2;
+      const label: Screen = [mid[0] + n[0] * (half + 12), mid[1] + n[1] * (faces ? 26 : 18)];
       const metres = distance(corners[i], corners[(i + 1) % corners.length]);
-      if (long >= 46) taken.push({ x: label[0], y: label[1], r: 22 });
-      return { mid, label, metres, shown: long >= 46 };
+      if (long >= 46) taken.push({ x: label[0], y: label[1], r: half + 4 });
+      return { mid, label, metres, faces, shown: long >= 46 };
     });
 
     const used: { text: string; x: number; y: number }[] = [];
@@ -153,10 +160,21 @@ export function createOverlay(host: HTMLElement, map: CityMap) {
     ctx.strokeStyle = colour;
     ctx.stroke();
 
+    if (picked !== null && plot.closed && ps[picked]) {
+      const [a, b] = [ps[picked], ps[(picked + 1) % ps.length]];
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = PICKED;
+      ctx.stroke();
+    }
+
     ctx.font = `600 12px ${FONT}`;
-    for (const { mid, label, metres, shown } of sides) {
+    for (const { mid, label, metres, faces, shown } of sides) {
       if (!shown) continue;
-      text(`${metres.toFixed(1)} m`, label[0], label[1], colour);
+      text(`${metres.toFixed(1)} m`, label[0], label[1] - (faces ? 8 : 0), colour);
+      if (faces) text(faces, label[0], label[1] + 8, colour);
       if (plot.closed) dot(mid[0], mid[1], 3.5, colour);
     }
     plot.corners.forEach((_, i) => dot(ps[i][0], ps[i][1], 6.5, colour));

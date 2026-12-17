@@ -39,6 +39,8 @@ export const ZONES = {
     steps: { condo: [], office: [{ over: 10000, road: 12 }] },
   },
 } satisfies Record<string, Zone>;
+/** The one zone this site ships with (D1). */
+export const ZONE: Zone = ZONES.Y10;
 
 /** Plan clause 36: what it takes for a plot to count as being on a road of this width. */
 export const WIDE_ROAD = {
@@ -46,6 +48,12 @@ export const WIDE_ROAD = {
   16: { frontage: 16, joins: 12, within: 300 },
   30: { frontage: 30, joins: 16, within: 500 },
 } as const;
+
+/**
+ * Existing roads on our map that the plan widens, from the list behind its transport map (clause 44):
+ * road ข ๓๘ and road ข ๕๔, class ข, 16 m. No other street on our map is in that list.
+ */
+export const PLANNED_ROADS: Record<string, 12 | 16> = { 'ซอยสุขุมวิท 39': 16, 'ซอยสุขุมวิท 26': 16 };
 
 /** Half of the open space is ground that soaks up water, for trees. Plan clauses 17 (2) and 20 (2), our reading in D15. */
 export const TREES_OF_OPEN = 0.5;
@@ -86,6 +94,7 @@ export const LEAST_DEPTH = { low: 6, tower: 12 };
 
 /** The limits that can be switched off to see the space each one takes. */
 export const LIMITS = {
+  widening: 'Land for the planned road',
   floorArea: 'Floor area limit',
   bigBuildingRoad: 'Road for a big building',
   openSpace: 'Open space',

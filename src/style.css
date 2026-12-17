@@ -4,6 +4,7 @@
   --line: #d9dde2;
   --paper: #ffffff;
   --fail: #c8102e;
+  --allowed: #1f6fd1;
   font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', 'Noto Sans Thai', Thonburi, sans-serif;
   color: var(--ink);
 }
@@ -44,9 +45,17 @@ h1 {
 p {
   margin: 0;
 }
-header p {
-  margin-top: 6px;
-  color: var(--quiet);
+#short {
+  margin-top: 8px;
+  font-size: 18px;
+  line-height: 1.35;
+}
+#short:empty {
+  display: none;
+}
+h2 {
+  margin: 0;
+  font-size: 16px;
 }
 label {
   display: flex;
@@ -58,11 +67,12 @@ label {
   gap: 8px;
   margin-top: 6px;
 }
-input:not([type='range']) {
+#where {
   flex: 1;
   min-width: 0;
 }
-input:not([type='range']),
+input:not([type='range'], [type='checkbox']),
+select,
 button {
   font: inherit;
   color: inherit;
@@ -98,10 +108,130 @@ button.main:hover {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
-input[type='range'] {
-  width: 100%;
-  margin: 10px 0 4px;
-  accent-color: var(--ink);
+input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--allowed);
+}
+select,
+input[type='number'] {
+  padding: 5px 8px;
+}
+input[type='number'] {
+  width: 74px;
+  text-align: right;
+}
+.field {
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  font-weight: 400;
+}
+.field select {
+  min-width: 0;
+  max-width: 62%;
+}
+#sides {
+  margin: 10px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+#sides li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+#sides li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+#sides .field {
+  margin: 0;
+}
+#sides .field + .field {
+  margin-top: 6px;
+  font-size: 13.5px;
+  color: var(--quiet);
+}
+#sides small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--quiet);
+}
+#copy {
+  margin-top: 12px;
+}
+#kinds {
+  margin-top: 0;
+}
+.ask label {
+  font-weight: 400;
+}
+.ask .row {
+  align-items: center;
+}
+.ask {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--allowed);
+  background: #eef4fb;
+}
+#kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+#kinds button {
+  font-weight: 400;
+  text-align: left;
+}
+#kinds b {
+  display: block;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+#kinds button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+#kinds button:last-child {
+  border-radius: 0 6px 6px 0;
+  margin-left: -1px;
+}
+#kinds [aria-pressed='true'] {
+  background: var(--allowed);
+  border-color: var(--allowed);
+  color: #fff;
+}
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  float: left;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+legend + * {
+  clear: both;
+}
+#limits label {
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 5px 0;
+  font-weight: 400;
+}
+#limits.stale output {
+  opacity: 0.35;
+}
+#limits output {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--quiet);
+}
+#limits output.takes {
+  font-weight: 600;
+  color: var(--ink);
 }
 .hint {
   margin-top: 8px;
@@ -178,6 +308,27 @@ a {
   justify-items: center;
   grid-template-columns: minmax(0, 440px);
 }
+#find {
+  position: absolute;
+  z-index: 1;
+  top: 16px;
+  left: 164px;
+  width: min(330px, calc(100% - 240px));
+}
+#find .row {
+  margin: 0;
+}
+#found {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.96);
+  font-size: 13.5px;
+}
+#found:empty {
+  display: none;
+}
 #views,
 #north,
 #corner {
@@ -248,6 +399,18 @@ a {
   background: #c5cbd3;
   border-color: #6b7480;
 }
+#key .planned {
+  background: #9aa3af;
+  border-color: #7b8592;
+}
+#key .allowed {
+  background: rgb(31 111 209 / 0.16);
+  border-color: rgb(31 111 209 / 0.45);
+}
+#key .largest {
+  background: #1f6fd1;
+  border-color: #0f3f80;
+}
 #key .estimated {
   background: #dfe2e6;
   border-color: #b9bfc7;
@@ -267,13 +430,16 @@ a {
   #panel > * {
     padding: 14px 18px;
   }
-  /* The map is already in view, so drawing comes before searching. */
-  #panel header,
-  #panel section:has(#draw),
-  #block {
-    order: -1;
+  #find {
+    top: 64px;
+    left: 10px;
+    width: min(330px, calc(100% - 20px));
   }
-  header p {
+  #views {
+    top: 10px;
+    left: 10px;
+  }
+  #key {
     display: none;
   }
   #corner {

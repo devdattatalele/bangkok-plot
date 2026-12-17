@@ -4,26 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>What can I build here? Bangkok plots</title>
-    <meta name="description" content="Draw a plot in Bangkok and see the building it makes on the real map." />
+    <meta name="description" content="Draw a plot in Bangkok and see what the zone and building rules leave you to build." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 14V6l5-3 5 3v8z' fill='%231d232c'/></svg>" />
   </head>
   <body>
     <aside id="panel">
       <header>
         <h1>What can I build here?</h1>
-        <p>Draw a plot in Bangkok and stand a block on it.</p>
-      </header>
-
-      <section>
-        <form id="find">
-          <label for="where">Find a place</label>
-          <div class="row">
-            <input id="where" disabled autocomplete="off" spellcheck="false" placeholder="13.7306, 100.5697" aria-describedby="found" />
-            <button disabled>Go</button>
-          </div>
+        <p id="short" role="status"></p>
+        <form id="ask" class="ask" hidden>
+          <label id="question" for="answerwidth" role="status"></label>
+          <div class="row" id="width"><span class="unit"><input id="answerwidth" type="number" min="1" max="200" step="0.1" inputmode="decimal" disabled /> m</span><button disabled>OK</button></div>
         </form>
-        <p id="found" class="hint" role="status">Paste a coordinate or a link from Google Maps.</p>
-      </section>
+      </header>
 
       <section>
         <button id="draw" class="main" disabled>Draw your own plot</button>
@@ -32,20 +25,62 @@
         <dl id="plot" hidden>
           <div><dt>Plot area</dt><dd id="area"></dd></div>
           <div><dt>In Thai units</dt><dd id="thai"></dd></div>
+          <div id="lost"><dt>Lost to the planned road</dt><dd id="given"></dd></div>
           <div><dt>Zone</dt><dd>Not confirmed here</dd></div>
         </dl>
         <p id="notes" class="hint"></p>
+        <button id="copy" type="button" disabled>Copy link</button>
+        <p id="copied" class="hint" role="status"></p>
       </section>
 
-      <section id="block" hidden>
-        <label for="storeys">Storeys <output id="count" for="storeys"></output></label>
-        <input id="storeys" type="range" min="1" max="40" value="8" />
-        <dl>
-          <div><dt>Height</dt><dd id="height"></dd></div>
-          <div><dt>Floor area</dt><dd id="floor"></dd></div>
-          <div><dt>Times the plot</dt><dd id="times"></dd></div>
-        </dl>
-        <p class="hint">This is a plain block over the whole plot, with storeys of 3.2 m. No building rule has been checked yet.</p>
+      <section id="result" hidden>
+        <div id="answer">
+          <div id="kinds" role="group" aria-label="Building class">
+            <button type="button" data-kind="low" disabled>Under 23 m<b></b></button>
+            <button type="button" data-kind="tower" disabled>Tower<b></b></button>
+          </div>
+          <p id="why" class="problem" hidden></p>
+          <dl id="numbers">
+            <div><dt>Floor area</dt><dd id="total"></dd></div>
+            <div><dt>Times the plot</dt><dd id="times"></dd></div>
+            <div><dt>Storeys</dt><dd id="count"></dd></div>
+            <div><dt>Height to the roof</dt><dd id="height"></dd></div>
+            <div><dt>Ground it covers</dt><dd id="cover"></dd></div>
+            <div><dt>Open space needed</dt><dd id="open"></dd></div>
+            <div><dt>Of that, ground for trees</dt><dd id="trees"></dd></div>
+            <div><dt>Parking</dt><dd id="parking"></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="rules" hidden>
+        <fieldset id="limits">
+          <legend>What each rule costs you</legend>
+          <p class="hint">Floor area you would gain without it. Switch one off to see it. A real building has to keep them all.</p>
+        </fieldset>
+        <p id="basis" class="hint"></p>
+      </section>
+
+      <section id="facts" hidden>
+        <h2>About the site</h2>
+        <p class="hint">Pick what each side faces. Our map knows the streets and which ones the city plan widens, but not how wide they are today.</p>
+        <ol id="sides"></ol>
+        <label class="field">Building type
+          <select id="use" disabled>
+            <option value="condo">Condominium</option>
+            <option value="office">Office</option>
+          </select>
+        </label>
+        <label class="field">Station within 500 m
+          <select id="station" disabled>
+            <option value="map"></option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </label>
+        <label class="field">Storey height
+          <span class="unit"><input id="storey" type="number" min="2.4" max="6" step="0.1" disabled /> m</span>
+        </label>
       </section>
 
       <footer>
@@ -60,6 +95,13 @@
 
     <main id="stage">
       <p id="loading" role="status">Loading the map</p>
+      <form id="find" hidden>
+        <div class="row">
+          <input id="where" disabled autocomplete="off" spellcheck="false" aria-label="Find a place" placeholder="Street, station or coordinate" aria-describedby="found" />
+          <button disabled>Find</button>
+        </div>
+        <p id="found" role="status"></p>
+      </form>
       <div id="views" role="group" aria-label="View" hidden>
         <button data-view="map" aria-pressed="true">Map</button>
         <button data-view="3d" aria-pressed="false">3D</button>
@@ -76,6 +118,9 @@
         <ul id="key">
           <li><i class="known"></i>Height known</li>
           <li><i class="estimated"></i>Height estimated</li>
+          <li><i class="planned"></i>Land for the planned road</li>
+          <li><i class="allowed"></i>Space the rules allow</li>
+          <li><i class="largest"></i>Largest building in it</li>
         </ul>
       </div>
     </main>

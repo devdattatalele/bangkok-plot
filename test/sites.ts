@@ -4,7 +4,7 @@ import { ZONES } from '../src/law.ts';
 import type { Side, Site } from '../src/space.ts';
 
 export const neighbour: Side = { kind: 'neighbour' };
-export const road = (width: number, joins: number | null = width): Side => ({ kind: 'road', width, joins });
+export const road = (width: number, joins: number | null = width, planned: 12 | 16 | null = null): Side => ({ kind: 'road', width, planned, joins });
 
 /** A plot with its first side on the road. The worked case in PLAN.md unless told otherwise. */
 export const site = (o: Partial<Site> & { size?: [number, number]; width?: number } = {}): Site => {
@@ -13,7 +13,7 @@ export const site = (o: Partial<Site> & { size?: [number, number]; width?: numbe
   return {
     corners,
     sides: o.sides ?? corners.map((_, i) => (i === 0 ? road(o.width ?? 16) : neighbour)),
-    zone: o.zone ?? ZONES.P3,
+    zone: o.zone ?? ZONES.Y10,
     use: o.use ?? 'condo',
     station: o.station ?? true,
     storey: o.storey ?? 3.2,
@@ -57,8 +57,12 @@ export function randomSite(roll: () => number): Site {
     corners = corners.map(turned);
     if (crossesItself(corners)) continue;
     const sides = corners.map(() => neighbour);
-    sides[0] = road(pick(widths));
-    if (roll() < 0.4) sides[1 + Math.floor(roll() * (corners.length - 1))] = road(pick(widths));
+    const side = () => {
+      const width = pick(widths);
+      return road(width, width, pick([null, null, 12, 16] as const));
+    };
+    sides[0] = side();
+    if (roll() < 0.4) sides[1 + Math.floor(roll() * (corners.length - 1))] = side();
     if (roll() < 0.1) sides[corners.length - 1] = { kind: 'water', width: pick([6, 20]) };
     return { corners, sides, zone: pick([ZONES.P3, ZONES.Y10]), use: pick(['condo', 'office'] as const), station: roll() < 0.5, storey: pick([2.8, 3.2, 4]) };
   }

@@ -2,8 +2,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { pieces, type Shape } from './cut.ts';
 import { contains, distance, meet, type Pt, signedArea } from './geo.ts';
 import type { CityMap } from './map.ts';
+import type { Floor, Option } from './space.ts';
 
 export type View = 'map' | '3d';
 export type Screen = [number, number];
@@ -25,8 +27,11 @@ const COLOUR = {
   estimated: 0xdfe2e6,
   estimatedEdge: 0xb9bfc7,
   plot: 0xffffff,
-  block: 0x5d6775,
-  blockEdge: 0x1d232c,
+  fireRoad: 0xd3d8de,
+  planned: 0x9aa3af,
+  // The one colour on the page: what the law allows, and the largest building inside it.
+  allowed: 0x1f6fd1,
+  allowedEdge: 0x0f3f80,
 };
 
 // The map data has no road widths, so these only say which road is bigger. They feed no rule.
@@ -64,6 +69,49 @@ function strips(lines: { line: Pt[]; width: number }[]): THREE.BufferGeometry {
   g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
   return g;
 }
+
+/** Storeys stacked into walls, roofs and lines. Storeys with the same shape share their walls. */
+function stack(floors: Floor[]) {
+  const at: number[] = [];
+  const lines: number[] = [];
+  let from = 0;
+  floors.forEach(({ shape, top }, k) => {
+    for (const ring of shape)
+      ring.forEach((a, i) => {
+        const b = ring[(i + 1) % ring.length];
+        lines.push(...a, top, ...b, top);
+      });
+    if (floors[k + 1]?.shape === shape) return;
+    for (const ring of shape)
+      ring.forEach((a, i) => {
+        const [z, b] = [ring.at(i - 1)!, ring[(i + 1) % ring.length]];
+        at.push(...a, from, ...b, from, ...b, top, ...a, from, ...b, top, ...a, top);
+        const bend = Math.atan2((a[0] - z[0]) * (b[1] - a[1]) - (a[1] - z[1]) * (b[0] - a[0]), (a[0] - z[0]) * (b[0] - a[0]) + (a[1] - z[1]) * (b[1] - a[1]));
+        if (Math.abs(bend) > 0.35) lines.push(...a, from, ...a, top); // a round corner has no edge to draw
+      });
+    for (const piece of pieces(shape)) {
+      const rings = piece.map((r) => r.map(([x, y]) => new THREE.Vector2(x, y)));
+      const all = rings.flat();
+      for (const face of THREE.ShapeUtils.triangulateShape(rings[0], rings.slice(1))) for (const i of face) at.push(all[i].x, all[i].y, top);
+    }
+    from = top;
+  });
+  const faces = new THREE.BufferGeometry();
+  faces.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  faces.computeVertexNormals();
+  const edges = new THREE.BufferGeometry();
+  edges.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+  return { faces, edges };
+}
+
+const flatShape = (shape: Shape) =>
+  new THREE.ShapeGeometry(
+    pieces(shape).map(([outer, ...holes]) => {
+      const s = new THREE.Shape(outer.map(([x, y]) => new THREE.Vector2(x, y)));
+      s.holes = holes.map((h) => new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
+      return s;
+    }),
+  );
 
 /** Many shapes in one mesh, any of which can be taken out and put back. */
 function merged(parts: THREE.BufferGeometry[]) {
@@ -117,6 +165,8 @@ export function createScene(host: HTMLElement, map: CityMap, onFrame: () => void
   for (const s of map.stations)
     for (const p of s.platforms) flat(new THREE.ShapeGeometry(new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(x, y)))), COLOUR.rail, -2);
   const plotGround = flat(new THREE.BufferGeometry(), COLOUR.plot, -1);
+  const fireRoad = flat(new THREE.BufferGeometry(), COLOUR.fireRoad, -0.5);
+  const plannedRoad = flat(new THREE.BufferGeometry(), COLOUR.planned, -0.5);
 
   const groups = [true, false].map((known) => {
     const index = map.buildings.flatMap((b, i) => ((b.from === 'known') === known ? [i] : []));
@@ -144,20 +194,25 @@ export function createScene(host: HTMLElement, map: CityMap, onFrame: () => void
   ]);
   const radii = map.buildings.map(({ ring }, i) => Math.max(...ring.map((p) => distance(p, middles[i]))));
   let hidden = new Set<number>();
-  let corners: Pt[] | null = null; // of the block
+  let corners: Pt[] | null = null; // of the building, or of the plot when nothing can stand on it
   let roof = 0;
+  let highest = 0; // of everything drawn on the plot
 
-  const block = new THREE.Mesh(
-    new THREE.BufferGeometry(),
-    new THREE.MeshLambertMaterial({ color: COLOUR.block, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
-  );
-  const blockEdges = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: COLOUR.blockEdge }));
-  // Where the city stands in front of the block, it shows through faintly.
+  const solid = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
+  const building = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshLambertMaterial({ color: COLOUR.allowed, side: THREE.DoubleSide, ...solid }));
+  const buildingEdges = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: COLOUR.allowedEdge }));
+  // Where the city stands in front of the building, it shows through faintly.
   const ghost = new THREE.Mesh(
-    block.geometry,
-    new THREE.MeshBasicMaterial({ color: COLOUR.block, transparent: true, opacity: 0.28, depthFunc: THREE.GreaterDepth, depthWrite: false }),
+    building.geometry,
+    new THREE.MeshBasicMaterial({ color: COLOUR.allowed, transparent: true, opacity: 0.2, depthFunc: THREE.GreaterDepth, depthWrite: false }),
   );
-  scene.add(block, blockEdges, ghost);
+  // Everything the rules leave open, storey by storey, as glass around the building.
+  const allowed = new THREE.Mesh(
+    new THREE.BufferGeometry(),
+    new THREE.MeshBasicMaterial({ color: COLOUR.allowed, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }),
+  );
+  const allowedEdges = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: COLOUR.allowed, transparent: true, opacity: 0.35 }));
+  scene.add(building, buildingEdges, ghost, allowed, allowedEdges);
 
   // Camera
   const camera = new THREE.PerspectiveCamera(LENS.map, 1, 1, 1000);
@@ -247,7 +302,7 @@ export function createScene(host: HTMLElement, map: CityMap, onFrame: () => void
     });
   }
 
-  /** The angle that shows the most of the block: its roof, and the walls that face the eye. */
+  /** The angle that shows the most of the building: its roof, and the walls that face the eye. */
   function clearest(ring: Pt[], top: number, x: number, y: number, across: number) {
     const d = reach(across, LENS['3d']);
     const turn = Math.sign(signedArea(ring));
@@ -348,7 +403,7 @@ export function createScene(host: HTMLElement, map: CityMap, onFrame: () => void
       if (corners) {
         const box = new THREE.Box2().setFromPoints(corners.map((c) => new THREE.Vector2(...c)));
         ({ x, y } = box.getCenter(new THREE.Vector2()));
-        across = Math.max(200, 2.5 * box.getSize(new THREE.Vector2()).length());
+        across = Math.max(200, 2.5 * box.getSize(new THREE.Vector2()).length(), Math.min(450, 2.3 * highest));
         angle = clearest(corners, roof, x, y, across);
       }
       fly({ x, y, across, ...angle, lens: LENS['3d'] });
@@ -368,19 +423,20 @@ export function createScene(host: HTMLElement, map: CityMap, onFrame: () => void
       const v = hit.set(x, y, 0).project(camera);
       return v.z < 1 && v.z > -1 ? [((v.x + 1) / 2) * host.clientWidth, ((1 - v.y) / 2) * host.clientHeight] : null;
     },
-    /** Draws the block and takes away the buildings it replaces. Returns how many. */
-    setBlock(ring: Pt[] | null, top: number): number {
-      corners = ring;
-      roof = top;
-      block.geometry.dispose();
-      blockEdges.geometry.dispose();
-      plotGround.geometry.dispose();
-      block.visible = blockEdges.visible = ghost.visible = plotGround.visible = ring !== null;
-      if (ring) {
-        block.geometry = ghost.geometry = prism(ring, top);
-        blockEdges.geometry = new THREE.EdgesGeometry(block.geometry, 1);
-        plotGround.geometry = new THREE.ShapeGeometry(new THREE.Shape(ring.map(([x, y]) => new THREE.Vector2(x, y))));
-      }
+    /** Draws what is allowed on the plot and takes away the buildings it replaces. Returns how many. */
+    setSpace(ring: Pt[] | null, given: Shape, option: Option | null): number {
+      const most = option?.most ?? null;
+      corners = most?.base[0] ?? ring;
+      roof = most?.roof ?? 0;
+      highest = option?.legal.at(-1)?.top ?? 0;
+      for (const mesh of [building, buildingEdges, allowed, allowedEdges, plotGround, fireRoad, plannedRoad]) mesh.geometry.dispose();
+      plotGround.geometry = ring ? flatShape([ring]) : new THREE.BufferGeometry();
+      fireRoad.geometry = most ? flatShape(most.fireRoad) : new THREE.BufferGeometry();
+      plannedRoad.geometry = flatShape(given);
+      const inside = stack(most?.floors ?? []);
+      [building.geometry, ghost.geometry, buildingEdges.geometry] = [inside.faces, inside.faces, inside.edges];
+      const around = stack(option?.legal ?? []);
+      [allowed.geometry, allowedEdges.geometry] = [around.faces, around.edges];
       const gone = new Set(ring ? middles.flatMap((m, i) => (contains(ring, m) ? [i] : [])) : []);
       for (const { index, faces, edges } of groups)
         index.forEach((building, i) => {

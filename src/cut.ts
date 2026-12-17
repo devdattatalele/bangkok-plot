@@ -27,9 +27,11 @@ export const grow = (shape: Shape, by: number): Shape =>
 
 export const size = (shape: Shape): number => shape.reduce((sum, ring) => sum + signedArea(ring), 0);
 
-/** The separate pieces of a shape, each with its holes, largest first. */
+const outlineFirst = (s: Shape) => s.toSorted((a, b) => signedArea(b) - signedArea(a));
+
+/** The separate pieces of a shape, largest first. Each starts with its outline, and its holes follow. */
 export function pieces(shape: Shape): Shape[] {
   const outlines = shape.filter((r) => signedArea(r) > 0);
-  if (outlines.length < 2) return shape.length ? [shape] : [];
-  return outlines.map((o) => share(shape, [o])).sort((a, b) => size(b) - size(a));
+  if (outlines.length < 2) return shape.length ? [outlineFirst(shape)] : [];
+  return outlines.map((o) => outlineFirst(share(shape, [o]))).sort((a, b) => size(b) - size(a));
 }
