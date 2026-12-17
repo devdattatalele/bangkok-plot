@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>What can I build here? Bangkok plots</title>
+    <meta name="description" content="Draw a plot in Bangkok and see the building it makes on the real map." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 14V6l5-3 5 3v8z' fill='%231d232c'/></svg>" />
+  </head>
+  <body>
+    <aside id="panel">
+      <header>
+        <h1>What can I build here?</h1>
+        <p>Draw a plot in Bangkok and stand a block on it.</p>
+      </header>
+
+      <section>
+        <form id="find">
+          <label for="where">Find a place</label>
+          <div class="row">
+            <input id="where" disabled autocomplete="off" spellcheck="false" placeholder="13.7306, 100.5697" aria-describedby="found" />
+            <button disabled>Go</button>
+          </div>
+        </form>
+        <p id="found" class="hint" role="status">Paste a coordinate or a link from Google Maps.</p>
+      </section>
+
+      <section>
+        <button id="draw" class="main" disabled>Draw your own plot</button>
+        <p id="steps" class="hint"></p>
+        <p id="problem" class="problem" role="alert" hidden></p>
+        <dl id="plot" hidden>
+          <div><dt>Plot area</dt><dd id="area"></dd></div>
+          <div><dt>In Thai units</dt><dd id="thai"></dd></div>
+          <div><dt>Zone</dt><dd>Not confirmed here</dd></div>
+        </dl>
+        <p id="notes" class="hint"></p>
+      </section>
+
+      <section id="block" hidden>
+        <label for="storeys">Storeys <output id="count" for="storeys"></output></label>
+        <input id="storeys" type="range" min="1" max="40" value="8" />
+        <dl>
+          <div><dt>Height</dt><dd id="height"></dd></div>
+          <div><dt>Floor area</dt><dd id="floor"></dd></div>
+          <div><dt>Times the plot</dt><dd id="times"></dd></div>
+        </dl>
+        <p class="hint">This is a plain block over the whole plot, with storeys of 3.2 m. No building rule has been checked yet.</p>
+      </section>
+
+      <footer>
+        <p>A first look, not legal advice.</p>
+        <p>
+          Map: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, Microsoft and Google Open Buildings, through
+          <a href="https://overturemaps.org">Overture Maps Foundation</a> (ODbL). Estimated heights:
+          <a href="https://sites.research.google/gr/open-buildings/temporal/">Google Open Buildings 2.5D Temporal</a>, 2023 (CC BY 4.0).
+        </p>
+      </footer>
+    </aside>
+
+    <main id="stage">
+      <p id="loading" role="status">Loading the map</p>
+      <div id="views" role="group" aria-label="View" hidden>
+        <button data-view="map" aria-pressed="true">Map</button>
+        <button data-view="3d" aria-pressed="false">3D</button>
+      </div>
+      <button id="north" title="Turn north up" aria-label="Turn north up" hidden>
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <path d="M16 3l6 16-6-4z" fill="#1d232c" />
+          <path d="M16 3l-6 16 6-4z" fill="#8b93a0" />
+          <text x="16" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#1d232c">N</text>
+        </svg>
+      </button>
+      <div id="corner" hidden>
+        <div id="scale"><span></span></div>
+        <ul id="key">
+          <li><i class="known"></i>Height known</li>
+          <li><i class="estimated"></i>Height estimated</li>
+        </ul>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

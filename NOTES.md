@@ -21,6 +21,7 @@
 13. **A check that failed did not stop the commit.** Before the first commit, the search for keys and marker comments died on an unquoted `*` in zsh. The commands were joined so that the commit ran anyway. *Caught:* by reading the error in the output. Both searches were run again and were clean. *Rule:* quote every pattern, and join a check to the commit so that a failed check stops it.
 14. **The break runner read nothing and called it a result.** It said all ten broken versions went uncaught. The reporter flag came after the file names, so Node ignored it and the runner parsed the wrong format. *Caught:* ten out of ten was not believable, and the raw output showed it. *Rule:* a runner first proves it can see a pass on unbroken code, and stops if it cannot read the output.
 15. **A test that could not fail.** The test for points in the notch of an L shape still passed with the inside check broken, because the point chosen crosses no edges. *Caught:* by the break runner. *Rule:* pick the point that makes the code do its work.
+16. **A browser check that expected the wrong thing.** It dragged a corner and expected "the outline crosses itself", but that shape only has a dent and crosses nothing. The app was right. *Caught:* by working out the sides by hand before touching the app. *Rule:* when a check fails, prove which side is wrong first.
 
 ## What failed or stayed closed
 

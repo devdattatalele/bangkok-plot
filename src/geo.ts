@@ -56,7 +56,8 @@ const side = (a: Pt, b: Pt, c: Pt) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[
 const within = (a: Pt, b: Pt, p: Pt) =>
   p[0] >= Math.min(a[0], b[0]) && p[0] <= Math.max(a[0], b[0]) && p[1] >= Math.min(a[1], b[1]) && p[1] <= Math.max(a[1], b[1]);
 
-function meet(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
+/** Whether the line from a to b touches the line from c to d. */
+export function meet(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
   const s1 = side(a, b, c);
   const s2 = side(a, b, d);
   const s3 = side(c, d, a);

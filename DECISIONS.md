@@ -86,5 +86,18 @@ Each one: the call, the reason, what was rejected, what would change it. "Mine" 
 ## D19. CLAUDE.md goes public (mine)
 - **Changed:** two lines. The email came out, and the line on a private repository now says public, because the brief asks for it.
 
+## D20. Front setback of a low building over 15 m: 2 m, not 1.6 m (proposed)
+- **Reason:** ordinance clause 55 asks for 2 m of open space all round (โดยรอบอาคาร) any building over 15 m. Clause 50 alone gives 1.6 m on a 16 m road. D3 says take the stricter text.
+- **Rejected:** treating the road side as outside clause 55. That is how many buildings on narrow setbacks may be read, but the text has no exception for it.
+- **Effect:** only roads of 10 m up to 20 m. Design A in the worked case stays at 7,840 m², because open space decides its floor, not the setback.
+- **Would change it:** a ruling, or an architect who files in Bangkok.
+
+## D21. If Y.10 ships, the station test uses an office on a 10 m road (proposed)
+- **Reason:** in Y.10 a station changes nothing for a condo. It does for an office over 10,000 m² and a hotel over 80 rooms, but a 12 m road satisfies the same clause (17 (8) and (10)). On the 16 m road of the worked case a station would still change nothing. A tower needs a road of 10 m or more, so the only road where a station matters is 10 m up to 12 m.
+
+## D22. A building is cleared from the plot when its middle is inside the outline
+- **Reason:** the map's outlines are a metre or two off, so a neighbour that slightly crosses the line should stay.
+- **Shown as:** the page says how many buildings are hidden.
+
 ## Open
 - The real plot: its corners, road and zone.

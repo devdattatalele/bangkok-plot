@@ -1,0 +1,283 @@
+:root {
+  --ink: #1d232c;
+  --quiet: #59616d;
+  --line: #d9dde2;
+  --paper: #ffffff;
+  --fail: #c8102e;
+  font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', 'Noto Sans Thai', Thonburi, sans-serif;
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  background: #f7f8f9;
+}
+
+#panel {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+}
+#panel > * {
+  padding: 18px 22px;
+}
+#panel > * + * {
+  border-top: 1px solid var(--line);
+}
+h1 {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+}
+header p {
+  margin-top: 6px;
+  color: var(--quiet);
+}
+label {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+input:not([type='range']) {
+  flex: 1;
+  min-width: 0;
+}
+input:not([type='range']),
+button {
+  font: inherit;
+  color: inherit;
+  padding: 8px 12px;
+  border: 1px solid #b9c0c9;
+  border-radius: 6px;
+  background: var(--paper);
+}
+button {
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover {
+  background: #f1f3f5;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.main {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+button.main:hover {
+  background: #333b47;
+}
+#draw {
+  width: 100%;
+  padding: 11px;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+input[type='range'] {
+  width: 100%;
+  margin: 10px 0 4px;
+  accent-color: var(--ink);
+}
+.hint {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--quiet);
+}
+.hint:empty {
+  display: none;
+}
+.problem {
+  margin-top: 10px;
+  color: var(--fail);
+  font-weight: 600;
+}
+dl {
+  margin: 10px 0 0;
+}
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+}
+dt {
+  color: var(--quiet);
+}
+dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+footer {
+  margin-top: auto;
+  font-size: 12px;
+  color: var(--quiet);
+}
+footer p + p {
+  margin-top: 6px;
+}
+a {
+  color: inherit;
+}
+
+#stage {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+#stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline-offset: -2px;
+}
+.overlay {
+  pointer-events: none;
+}
+#loading {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  color: var(--quiet);
+  background: #f7f8f9;
+}
+#loading.stopped {
+  color: var(--ink);
+  font-size: 17px;
+  text-align: center;
+  justify-items: center;
+  grid-template-columns: minmax(0, 440px);
+}
+#views,
+#north,
+#corner {
+  position: absolute;
+  z-index: 1;
+}
+#views {
+  top: 16px;
+  left: 16px;
+  display: flex;
+}
+#views button {
+  min-width: 64px;
+}
+#views button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+#views button:last-child {
+  border-radius: 0 6px 6px 0;
+  margin-left: -1px;
+}
+#views [aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+#north {
+  top: 14px;
+  right: 16px;
+  padding: 4px;
+  border-radius: 50%;
+  line-height: 0;
+}
+#corner {
+  left: 16px;
+  bottom: 16px;
+  padding: 10px 14px;
+  background: rgb(255 255 255 / 0.94);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 12.5px;
+}
+#scale span {
+  display: block;
+  margin-bottom: 8px;
+  border: solid var(--ink);
+  border-width: 0 1.5px 1.5px;
+  text-align: center;
+  font-weight: 600;
+  line-height: 1.5;
+}
+#key {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#key i {
+  width: 16px;
+  height: 12px;
+  border: 1px solid;
+}
+#key .known {
+  background: #c5cbd3;
+  border-color: #6b7480;
+}
+#key .estimated {
+  background: #dfe2e6;
+  border-color: #b9bfc7;
+}
+
+@media (max-width: 760px) {
+  body {
+    grid-template: 56dvh 1fr / 1fr;
+  }
+  #stage {
+    order: -1;
+  }
+  #panel {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  #panel > * {
+    padding: 14px 18px;
+  }
+  /* The map is already in view, so drawing comes before searching. */
+  #panel header,
+  #panel section:has(#draw),
+  #block {
+    order: -1;
+  }
+  header p {
+    display: none;
+  }
+  #corner {
+    left: 10px;
+    bottom: 10px;
+  }
+}
