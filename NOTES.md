@@ -1,8 +1,8 @@
 # Notes
 
-**Done:** the law read clause by clause, the worked case by hand, map data saved, plan written.
-**Evidence:** `law/` (sources), `data/overture/` (map), the rule table in PLAN.md.
-**Next:** the real plot, then build in a new session.
+**Done:** step 1 on this machine: the map, drawing a plot, a plain block. Not deployed yet.
+**Evidence:** 10 tests, each broken on purpose once and caught (`npm run break`). 18 browser checks, including a phone, no 3D and a missing map file. Dragging a corner for 5 seconds: longest gap between frames 16.8 ms, in both views, on an Apple M3.
+**Next:** the first deploy, then all rules and the allowed space.
 
 ## Where the agent broke
 

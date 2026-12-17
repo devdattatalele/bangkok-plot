@@ -88,8 +88,8 @@ Each one: the call, the reason, what was rejected, what would change it. "Mine" 
 
 ## D20. Front setback of a low building over 15 m: 2 m, not 1.6 m (proposed)
 - **Reason:** ordinance clause 55 asks for 2 m of open space all round (โดยรอบอาคาร) any building over 15 m. Clause 50 alone gives 1.6 m on a 16 m road. D3 says take the stricter text.
-- **Rejected:** treating the road side as outside clause 55. That is how many buildings on narrow setbacks may be read, but the text has no exception for it.
-- **Effect:** only roads of 10 m up to 20 m. Design A in the worked case stays at 7,840 m², because open space decides its floor, not the setback.
+- **Rejected:** clause 50 alone. Clause 55 has no exception for the road side.
+- **Effect:** only on roads wider than 8 m and narrower than 20 m, where clause 50 asks for less than 2 m. Design A in the worked case stays at 7,840 m², because open space decides its floor, not the setback.
 - **Would change it:** a ruling, or an architect who files in Bangkok.
 
 ## D21. If Y.10 ships, the station test uses an office on a 10 m road (proposed)
