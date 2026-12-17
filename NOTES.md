@@ -1,8 +1,9 @@
 # Notes
 
-**Done:** step 1, live at https://bangkok-plot.vercel.app since 17 December, 19:08: the map, drawing a plot, a plain block.
-**Evidence:** 10 tests, each broken on purpose once and caught (`npm run break`). 18 browser checks on the live link, logged out, including a phone, no 3D and a missing map file. Dragging a corner for 5 seconds: longest gap between frames 16.8 ms, in both views, on an Apple M3.
-**Next:** all rules and the allowed space, updating live, with the worked case passing.
+**Done:** step 1 on 17 December, 19:08. Step 2 the same evening: all rules for zone Y.10 with the planned road widening, the allowed space and the largest building in it, updating while you drag, each rule with the floor area it costs, a link for every plot, and street names in the search.
+**Evidence:** the hand worked cases in PLAN.md are tests. A brute force over every rectangle agrees within 0.6% on 190 plot and road sizes. Every test was broken on purpose once and caught (`npm run break`). Dragging a corner for 5 seconds with everything recalculated: 16.7 ms a frame, the slowest 33 ms in 3D and 50 ms on the map, on an Apple M3.
+**Live:** https://bangkok-plot.vercel.app
+**Next:** both designs, the checklist with its Thai and English clauses, then the check against real buildings.
 
 ## Where the agent broke
 
@@ -29,6 +30,15 @@
 21. **A number written before it was measured.** A test said "10,438, from the brute force" before the brute force had run. It gives 10,425. *Caught:* by running it a minute later. *Rule:* run first, then write the number.
 22. **Random plots that repeated.** The generator in the tests lost its low bits in JavaScript numbers and came round again after 16 plots. "250 random plots" were about 16, and the library comparison in D24 used the same one. *Caught:* plots 13, 29 and 45 printed the same corners. A proper generator is in, the tests now fail if two plots are alike, and the comparison was run again: same conclusion, new numbers. *Rule:* count the different cases, not the runs.
 23. **The fire road test could not fail.** It checked that the garden and the fire road do not overlap, using the fire road the code reported. With the fire road forgotten, both checks were on nothing and passed. *Caught:* by the break runner. The test now measures the 6 m from the trees to the wall itself. *Rule:* a test never takes the code's own word for the thing it checks.
+24. **A street test that passed without its main check.** Nothing tested that a side must look towards the street, only that the street is near. *Caught:* by the break runner. A 6 m deep plot now covers it.
+25. **A whole rule was missing: planned roads.** All 17 clauses of the 2026 amendment were read, but clauses 44 and 45 of the plan itself never made the rule table, and neither did the last paragraph of clause 36, although its first paragraph was quoted. *Caught:* by Devdatta, with another session. *Rule:* this is mistake 11 again. Go through the plan clause by clause and write down why each one is in or out.
+26. **The hand case was not the largest.** For Y.10 the hand figure put the tower 6 m from the road: 12,284 m². The code gave 12,303. *Caught:* by the test, and brute force sided with the code. Worked again by hand at 7.5 m it gives 12,303.2. *Rule:* a hand case proves the sum, not that nothing better exists. The brute force proves that.
+27. **Fewer floors were never tried.** When the ground could not serve a full height building, the search only made it thinner, and gave up when it got too thin. *Caught:* by the test that a limit never adds space. Open space now caps the floor area directly.
+28. **Two equal roads, decided by rounding.** On a plot between two roads of the same width, the way in went to whichever came out longer by a hair, so turning the plot changed the total by 1%. *Caught:* by the test that turns the plot. It now takes the shortest way out.
+29. **The page named the wrong culprit.** It said the ground for trees stops the tower. Three rules cost exactly the same there, and it showed the first. *Caught:* by reading the page. The calculation now names the rule itself (D28).
+30. **Small plots refused for no reason.** On a 26 by 28 m plot the tool said no tower fits. One does, with the garden round two sides. Our search only used one. *Caught:* by comparing 192 plot and road sizes with brute force, after a hand example in a test turned out wrong twice. It is now within 0.6% of brute force on every size compared. *Rule:* test the edges of a search, not only the case it was written for.
+31. **Three wrong examples in one test.** Plots of 26, 29 by 40 and 29 m were written down as "trees decide here" without trying to beat them. Each had a better layout. *Caught:* by the test each time. *Rule:* for an example about a maximum, work out the bound first (here: plot minus 24 by 24 m), then pick the size.
+32. **A drag test that dragged nothing.** The 3D drag measurement reported a perfect frame rate, but the mouse had missed the corner. *Caught:* the floor area never changed. *Rule:* a speed test also prints proof that the work happened.
 
 ## What failed or stayed closed
 
@@ -82,6 +92,7 @@ Phrom Phong covers only the lower part of Sukhumvit 39. A plot further north nee
 | File | What it is | From |
 |---|---|---|
 | plan-2556-gazette.pdf | 2013 city plan with the correction notice | download.asa.or.th |
+| plan-2556-transport-map-and-roads.pdf | The plan's transport map and its list of 136 planned roads | download.asa.or.th |
 | plan-2569-ordinance.pdf | 2026 amendment, factories only | download.asa.or.th |
 | plan-2556-asa-summary-table.pdf | Summary table, not used as a source | download.asa.or.th |
 | city-planning-act-2562.pdf | 2019 Act, section 111 | yotathai.org |

@@ -2,7 +2,11 @@
 
 Each one: the call, the reason, what was rejected, what would change it. "Mine" is Devdatta's call. "Proposed" waits for a yes.
 
-## D1. Zone: P.3, with Y.10 as the fallback (mine, 17 December)
+## D1. Zone: Y.10 ships (mine, 17 December, 19:35)
+- **Call:** Y.10, near Sukhumvit 39. Devdatta ended the wait for a P.3 plot before the 21:00 cutoff. They check the sample plot on the city's map. Until they confirm it, the page says "Not confirmed here".
+- **P.3 stays in the same table** and in the tests, so the switch remains one line of data.
+
+What this replaces:
 - **Call:** P.3. If no real P.3 plot is found on the city map by 21:00 on 17 December, ship Y.10 near Sukhumvit 39. The first cutoff was 18:41; Devdatta moved it the same evening.
 - **In the meantime:** step 1 does not need the zone, so it is built on the Phrom Phong map. The zone's numbers sit in one table, so the switch is a change of data. One zone ships.
 - **Reason:** in P.3 road width and distance to a station change what a condo can be, so the rules visibly matter. For the fallback, the Phrom Phong map data is already downloaded.
@@ -112,6 +116,31 @@ Each one: the call, the reason, what was rejected, what would change it. "Mine" 
 - **Reason:** both are counted in square metres, and both are needed: the condo for the main case, the office for the Y.10 station test.
 - **Left out:** hotel. Its rule counts rooms (80), so it would need a guess at rooms per floor.
 - **Parking differs:** one space per 120 m² for a condo, one per 60 m² for an office (ordinance clause 84 (6) and (16)). The plan's table had only the first.
+
+## D26. Planned road widening
+Soi Sukhumvit 39 is road ข ๓๘ in the list behind the plan's transport map: an existing road to be widened to 16 m, from Phetchaburi Road to Sukhumvit Road. Soi Sukhumvit 26 is road ข ๕๔, also 16 m. Both were read in the plan's own map and list. No other street on our map is in that list.
+
+What the law says:
+- Clause 45: land inside a planned road may only serve transport and the public. So the plot loses the strip.
+- Clause 36, last paragraph: for roads of class ก and ข that are existing roads to be widened, the planned line is the road line "for setting building lines and distances under the building control law". So setbacks, the 6 m around a tower and the height slope start at the planned line. The same paragraph lets the planned width count for the size steps of the zone. The correction of October 2013 did not touch it.
+
+Where the law is silent, our calls, labelled on the page:
+- **The strip does not count as plot area.** The plan defines the ratio on "land used as the site of the building", and clause 45 bars that use. Rejected: counting it because the owner keeps the title. On the sample that would allow up to 640 m² more under the zone limit. Would change it: a ruling from the city.
+- **A tower still needs 10 m of road today** (Reg. 33 clause 2). Clause 36 speaks of lines and distances, not of the road a fire engine drives on. In 2024 the city's planning director said permits look at the width that exists, about a planned road in the draft plan (opt-news.com/news/40701). Rejected: the planned width.
+- **Half of the widening comes from each side.** The same statement puts the line 8 m from the centre of a 16 m planned road.
+
+The width today, 12 m, is from the Watthana district office's street list, read in a search result because the city's site refuses automated requests. A valuer's note of 2013 says 10 to 12 m, and gives the same road number (area.co.th, notice 69/2556). Devdatta should look at the list once.
+
+## D27. What other applicants published (mine)
+Devdatta asked another Claude session to look at what other applicants have put online for this task. It read about 70 public READMEs and opened a few live tools. No code was taken, and this session has not opened any of them. Two things came out of it:
+- The planned widening was missing from our rules. The facts were then checked in the plan itself (D26).
+- The tool will be checked against real buildings nearby.
+Devdatta says this in the write up too.
+
+## D28. The page says one plain sentence first
+- **Call:** "About 22 floors fit. The height slope stops it." Then the two classes, then each rule with the floor area it costs.
+- **How the reason is chosen:** by the calculation, not by the page. The zone or road limit if the total reaches it, the slope if every floor it leaves is used, otherwise the open space or the trees.
+- **Rejected:** naming the rule that costs the most. Several can cost exactly the same, because without any one of them the zone limit takes over.
 
 ## Open
 - The real plot: its corners, road and zone.
