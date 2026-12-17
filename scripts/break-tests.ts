@@ -1,9 +1,10 @@
 // Breaks the code on purpose, one line at a time, in a copy, and checks that the named test fails.
 // Run: npm run break
-import { spawnSync } from 'node:child_process';
-import { cpSync, globSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { cpSync, globSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { promisify } from 'node:util';
 
 type Break = { file: string; from: string; to: string; caughtBy: string };
 const BREAKS: Break[] = [
@@ -17,12 +18,28 @@ const BREAKS: Break[] = [
   { file: 'src/geo.ts', from: 'Math.abs(lat) <= 90 &&', to: '', caughtBy: 'junk being read' },
   { file: 'src/geo.ts', from: 'Math.round(m2 / 4)', to: 'Math.round(m2)', caughtBy: 'Thai land unit' },
   { file: 'public/map/phromphong.json', from: '"known"', to: '"guess"', caughtBy: 'map file that lost' },
+  { file: 'src/law.ts', from: 'PARAPET = 1.2', to: 'PARAPET = 0', caughtBy: 'hand worked case, with a station' },
+  { file: 'src/space.ts', from: "has('bigBuildingRoad') && !site.station", to: "has('bigBuildingRoad') && false", caughtBy: 'hand worked case, without a station' },
+  { file: 'src/law.ts', from: 'roof > 15 ? 2 : 1', to: '1', caughtBy: 'low building that differs' },
+  { file: 'src/law.ts', from: 'office: [{ over: 10000, road: 12 }]', to: 'office: [{ over: 10000, road: 16 }]', caughtBy: 'station that does nothing in Y.10' },
+  { file: 'src/space.ts', from: 'roof >= TOWER.roof - 1e-6', to: 'roof > TOWER.roof + 1e-6', caughtBy: 'wrong side of 23 m' },
+  { file: 'src/law.ts', from: 'TOWER_ROAD = { width: 10, frontage: 12', to: 'TOWER_ROAD = { width: 9.9, frontage: 11.9', caughtBy: 'just too small' },
+  { file: 'src/space.ts', from: 'road.joins === null || road.joins >= width', to: 'true || width', caughtBy: 'narrows before the next road' },
+  { file: 'src/space.ts', from: 'return narrow.frontage <= TWO_ROADS ? [widest] : roads', to: 'return roads', caughtBy: 'height taken from the narrow road' },
+  { file: 'src/space.ts', from: "tall && on('towerRoad') ? TOWER_ROAD.frontage : 0", to: '0', caughtBy: 'strip narrower than 12 m' },
+  { file: 'src/space.ts', from: 'FORECOURT.high : FORECOURT.low', to: 'FORECOURT.low : FORECOURT.low', caughtBy: '12 m forecourt' },
+  { file: 'src/space.ts', from: 'STEP_BACK = [0, 7.5, 9, 10.5, 12, 14, 17, 20]', to: 'STEP_BACK = [0]', caughtBy: 'misses a bigger building' },
+  { file: 'src/space.ts', from: 'const ring = clear ? grow(base, clear) : base', to: 'const ring = base', caughtBy: 'trees planted on the fire road' },
+  { file: 'src/space.ts', from: 'const shape = share(f.shape, base);', to: 'const shape = base;', caughtBy: 'floor outside the plot or the legal space' },
+  { file: 'src/space.ts', from: '[strip(r.beyond, d)]', to: '[strip(r.beyond, d - 0.5)]', caughtBy: 'above the slope, measured without cutting' },
+  { file: 'src/space.ts', from: "on('openSpace') ? area - size(base) - open", to: "!on('openSpace') ? area - size(base) - open", caughtBy: 'limit that adds space' },
+  { file: 'src/space.ts', from: 'sides[(2 * n - 2 - i) % n]', to: 'sides[i]', caughtBy: 'listed the other way round' },
 ];
 
 const root = resolve('.');
 
-/** Names of the failing tests after one break, or with nothing broken. */
-function failing(b?: Break): string[] {
+/** Names of the failing tests after one break. Only the test that should catch it is run. */
+async function failing(b?: Break): Promise<string[]> {
   const copy = mkdtempSync(join(tmpdir(), 'break-'));
   for (const part of ['src', 'test', 'public', 'package.json']) cpSync(join(root, part), join(copy, part), { recursive: true });
   symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'));
@@ -31,21 +48,32 @@ function failing(b?: Break): string[] {
     if (!text.includes(b.from)) throw new Error(`Nothing to break: "${b.from}" is not in ${b.file}`);
     writeFileSync(join(copy, b.file), text.replace(b.from, b.to));
   }
-  const tests = globSync('test/*.test.ts', { cwd: copy });
-  const run = spawnSync('node', ['--test', '--test-reporter=tap', ...tests], { cwd: copy, encoding: 'utf8' });
-  if (!/^ok \d+ - /m.test(run.stdout)) throw new Error(`No test passed or the output was not read:\n${run.stdout}${run.stderr}`);
-  return [...run.stdout.matchAll(/^not ok \d+ - (.*)$/gm)].map((m) => m[1]);
+  const only = b ? [`--test-name-pattern=${b.caughtBy.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`] : [];
+  const run = promisify(execFile)('node', ['--test', '--test-reporter=tap', ...only, ...globSync('test/*.test.ts', { cwd: copy })], { cwd: copy, maxBuffer: 1e8 });
+  const { stdout } = await run.catch((e) => e as { stdout: string });
+  rmSync(copy, { recursive: true });
+  const ran = [...stdout.matchAll(/^(not )?ok \d+ - (?!.*# SKIP)(.*)$/gm)];
+  if (!ran.length) throw new Error(`No test ran${b ? ` for "${b.caughtBy}"` : ''}:\n${stdout}`);
+  return ran.filter((m) => m[1]).map((m) => m[2]);
 }
 
-const before = failing();
+const before = await failing();
 if (before.length) throw new Error(`Tests already fail with nothing broken: ${before.join(' | ')}`);
 
+const names = [...globSync('test/*.test.ts')].flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/^test\('(.*)',/gm)].map((m) => m[1]));
 let missed = 0;
-for (const b of BREAKS) {
-  const failed = failing(b);
-  const caught = failed.some((name) => name.includes(b.caughtBy));
-  if (!caught) missed++;
-  console.log(`${caught ? 'caught' : 'MISSED'}  ${b.from}  ->  ${b.to || '(removed)'}\n        failing: ${failed.join(' | ') || 'none'}`);
+const proven = new Set<string>();
+for (let i = 0; i < BREAKS.length; i += 6) {
+  const batch = BREAKS.slice(i, i + 6);
+  const results = await Promise.all(batch.map(failing));
+  batch.forEach((b, k) => {
+    const caught = results[k].some((name) => name.includes(b.caughtBy));
+    if (caught) names.filter((name) => name.includes(b.caughtBy)).forEach((name) => proven.add(name));
+    else missed++;
+    console.log(`${caught ? 'caught' : 'MISSED'}  ${b.from}  ->  ${b.to || '(removed)'}\n        by: ${results[k].join(' | ') || 'no test'}`);
+  });
 }
-console.log(missed ? `${missed} of ${BREAKS.length} breaks were not caught` : `All ${BREAKS.length} breaks were caught by the test that names them`);
-process.exit(missed ? 1 : 0);
+const unproven = names.filter((name) => !proven.has(name));
+for (const name of unproven) console.log(`NOT PROVEN  ${name}`);
+console.log(`${BREAKS.length - missed} of ${BREAKS.length} breaks caught, ${names.length - unproven.length} of ${names.length} tests proven`);
+process.exit(missed || unproven.length ? 1 : 0);
