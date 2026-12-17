@@ -1,8 +1,8 @@
 # Notes
 
-**Done:** step 1 on this machine: the map, drawing a plot, a plain block. Not deployed yet.
-**Evidence:** 10 tests, each broken on purpose once and caught (`npm run break`). 18 browser checks, including a phone, no 3D and a missing map file. Dragging a corner for 5 seconds: longest gap between frames 16.8 ms, in both views, on an Apple M3.
-**Next:** the first deploy, then all rules and the allowed space.
+**Done:** step 1, live at https://bangkok-plot.vercel.app since 17 December, 19:08: the map, drawing a plot, a plain block.
+**Evidence:** 10 tests, each broken on purpose once and caught (`npm run break`). 18 browser checks on the live link, logged out, including a phone, no 3D and a missing map file. Dragging a corner for 5 seconds: longest gap between frames 16.8 ms, in both views, on an Apple M3.
+**Next:** all rules and the allowed space, updating live, with the worked case passing.
 
 ## Where the agent broke
 
@@ -22,6 +22,7 @@
 14. **The break runner read nothing and called it a result.** It said all ten broken versions went uncaught. The reporter flag came after the file names, so Node ignored it and the runner parsed the wrong format. *Caught:* ten out of ten was not believable, and the raw output showed it. *Rule:* a runner first proves it can see a pass on unbroken code, and stops if it cannot read the output.
 15. **A test that could not fail.** The test for points in the notch of an L shape still passed with the inside check broken, because the point chosen crosses no edges. *Caught:* by the break runner. *Rule:* pick the point that makes the code do its work.
 16. **A browser check that expected the wrong thing.** It dragged a corner and expected "the outline crosses itself", but that shape only has a dent and crosses nothing. The app was right. *Caught:* by working out the sides by hand before touching the app. *Rule:* when a check fails, prove which side is wrong first.
+17. **"Clearest side" that was not.** The opening 3D view was chosen by testing four corners near the ground. A tall neighbour covered part of the roof, which was never tested. It had been reported as fixed from a screenshot that showed the covered part. *Caught:* by Devdatta on the live page. *Rule:* test what the eye sees, roof and walls, and look at the screenshot for what is missing.
 
 ## What failed or stayed closed
 

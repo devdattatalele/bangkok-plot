@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { contains, distance, meet, type Pt } from './geo.ts';
+import { contains, distance, meet, type Pt, signedArea } from './geo.ts';
 import type { CityMap } from './map.ts';
 
 export type View = 'map' | '3d';
@@ -11,7 +11,7 @@ export type Screen = [number, number];
 // The map view is the same camera with a very narrow lens from very far up, so buildings do not lean
 // over the plot, and the step into 3D is one continuous move.
 const LENS: Record<View, number> = { map: 1, '3d': 35 };
-const TILT = THREE.MathUtils.degToRad(54); // 3D view, from straight down
+const TILTS = [54, 46, 38].map(THREE.MathUtils.degToRad); // 3D view, measured from straight down, the best looking first
 const ACROSS = { min: 25, max: 1150 }; // metres seen from top to bottom of the screen
 
 const COLOUR = {
@@ -145,6 +145,7 @@ export function createScene(host: HTMLElement, map: CityMap, onFrame: () => void
   const radii = map.buildings.map(({ ring }, i) => Math.max(...ring.map((p) => distance(p, middles[i]))));
   let hidden = new Set<number>();
   let corners: Pt[] | null = null; // of the block
+  let roof = 0;
 
   const block = new THREE.Mesh(
     new THREE.BufferGeometry(),
@@ -246,16 +247,30 @@ export function createScene(host: HTMLElement, map: CityMap, onFrame: () => void
     });
   }
 
-  /** The side from which the fewest buildings stand in front of the block. */
-  function clearest(x: number, y: number, across: number): number {
-    const first = rad(-30);
-    if (!corners) return first;
+  /** The angle that shows the most of the block: its roof, and the walls that face the eye. */
+  function clearest(ring: Pt[], top: number, x: number, y: number, across: number) {
     const d = reach(across, LENS['3d']);
-    const turns = Array.from({ length: 8 }, (_, i) => first + (i * Math.PI) / 4).map((azimuth) => {
-      const eye = { x: x + d * Math.sin(TILT) * Math.sin(azimuth), y: y - d * Math.sin(TILT) * Math.cos(azimuth), z: d * Math.cos(TILT) };
-      return { azimuth, n: corners!.filter((c) => covered(c, 6, eye)).length };
+    const turn = Math.sign(signedArea(ring));
+    const walls = ring.map((a, i) => {
+      const b = ring[(i + 1) % ring.length];
+      return { mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] as Pt, out: [(b[1] - a[1]) * turn, (a[0] - b[0]) * turn] };
     });
-    return turns.reduce((best, t) => (t.n < best.n ? t : best)).azimuth;
+    let best = { polar: TILTS[0], azimuth: 0, cost: Infinity };
+    for (const polar of TILTS)
+      for (let k = 0; k < 24; k++) {
+        const azimuth = rad(-30 + k * 15);
+        const eye = { x: x + d * Math.sin(polar) * Math.sin(azimuth), y: y - d * Math.sin(polar) * Math.cos(azimuth), z: d * Math.cos(polar) };
+        // Walls seen at a glancing angle say little, so only count those turned well towards the eye.
+        const facing = walls.filter(({ mid: [mx, my], out: [ox, oy] }) => (eye.x - mx) * ox + (eye.y - my) * oy > 0.35 * Math.hypot(eye.x - mx, eye.y - my) * Math.hypot(ox, oy));
+        const seen = [
+          ...[...ring, ...walls.map((w) => w.mid)].map((p) => covered(p, top, eye)),
+          ...facing.flatMap(({ mid }) => [covered(mid, top / 2, eye), covered(mid, 1, eye)]),
+        ];
+        const flat = facing.length < 2 ? 0.15 : 0; // one wall alone looks like a sheet, not a building
+        const cost = seen.filter(Boolean).length / seen.length + flat;
+        if (cost < best.cost) best = { polar, azimuth, cost };
+      }
+    return { polar: best.polar, azimuth: best.azimuth };
   }
 
   // Frames are drawn only when something asks for one.
@@ -329,12 +344,14 @@ export function createScene(host: HTMLElement, map: CityMap, onFrame: () => void
       view = next;
       if (next === 'map') return fly({ polar: 0, azimuth: 0, lens: LENS.map });
       let { x, y, across } = pose();
+      let angle = { polar: TILTS[0], azimuth: rad(-30) };
       if (corners) {
         const box = new THREE.Box2().setFromPoints(corners.map((c) => new THREE.Vector2(...c)));
         ({ x, y } = box.getCenter(new THREE.Vector2()));
         across = Math.max(200, 2.5 * box.getSize(new THREE.Vector2()).length());
+        angle = clearest(corners, roof, x, y, across);
       }
-      fly({ x, y, across, polar: TILT, azimuth: clearest(x, y, across), lens: LENS['3d'] });
+      fly({ x, y, across, ...angle, lens: LENS['3d'] });
     },
     northUp: () => fly({ azimuth: 0 }),
     goTo: ([x, y]: Pt, across = pose().across) => fly({ x, y, across }),
@@ -354,6 +371,7 @@ export function createScene(host: HTMLElement, map: CityMap, onFrame: () => void
     /** Draws the block and takes away the buildings it replaces. Returns how many. */
     setBlock(ring: Pt[] | null, top: number): number {
       corners = ring;
+      roof = top;
       block.geometry.dispose();
       blockEdges.geometry.dispose();
       plotGround.geometry.dispose();
