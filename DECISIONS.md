@@ -103,5 +103,15 @@ Each one: the call, the reason, what was rejected, what would change it. "Mine" 
 - **What is public:** the built page and the map file. The notes, law files and source are left out of the upload and answer 404.
 - **Link to share:** https://bangkok-plot.vercel.app only. The long address of a single deploy asks for a sign in.
 
+## D24. Polygon library: `clipper2-ts` 3.0.0, not `polygon-clipping`
+- **Reason:** the plan said to test `polygon-clipping` hard. On 1,500 random plots, with the cuts this tool needs, it threw an error on 199 (13%) and took up to 3.3 seconds on one. It works in floating point, and a 6 m setback followed by a 6 m fire road gives edges that almost coincide. Clipper2 works in whole numbers, here tenths of a millimetre. On 20,000 plots it gave no errors and no wrong areas, and all 200,000 random points were on the right side. Average cut: 0.01 ms against 1.9 ms.
+- **Rejected:** catching the errors and trying again with moved corners. It hides the fault and changes the plot. `clipper-lib` is the older version of the same library.
+- **Risk:** version 3.0.0 is two weeks old. The version is pinned, and our own tests check its areas.
+
+## D25. Building types: condo and office
+- **Reason:** both are counted in square metres, and both are needed: the condo for the main case, the office for the Y.10 station test.
+- **Left out:** hotel. Its rule counts rooms (80), so it would need a guess at rooms per floor.
+- **Parking differs:** one space per 120 m² for a condo, one per 60 m² for an office (ordinance clause 84 (6) and (16)). The plan's table had only the first.
+
 ## Open
 - The real plot: its corners, road and zone.
