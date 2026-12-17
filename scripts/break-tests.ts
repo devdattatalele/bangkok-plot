@@ -37,7 +37,7 @@ const BREAKS: Break[] = [
   { file: 'src/space.ts', from: 'const ring = clear ? grow(base, clear) : base', to: 'const ring = base', caughtBy: 'trees planted on the fire road' },
   { file: 'src/space.ts', from: 'const shape = share(f.shape, base);', to: 'const shape = base;', caughtBy: 'floor outside the plot or the legal space' },
   { file: 'src/space.ts', from: '[strip(r.beyond, d)]', to: '[strip(r.beyond, d - 0.5)]', caughtBy: 'above the slope, measured without cutting' },
-  { file: 'src/space.ts', from: "on('openSpace') ? area - size(base) - open", to: "!on('openSpace') ? area - size(base) - open", caughtBy: 'limit that adds space' },
+  { file: 'src/space.ts', from: "on('openSpace') ? area - size(base) : Infinity", to: "!on('openSpace') ? area - size(base) : Infinity", caughtBy: 'limit that adds space' },
   { file: 'src/space.ts', from: 'site.sides[(2 * n - 2 - i) % n]', to: 'site.sides[i]', caughtBy: 'listed the other way round' },
   { file: 'src/link.ts', from: 'Math.round(x * 1000) / 1000', to: 'Math.round(x * 1000 + 1) / 1000', caughtBy: 'opens a different plot' },
   { file: 'src/link.ts', from: 'Object.hasOwn(USES, get(\'use\'))', to: '(get(\'use\') in USES)', caughtBy: 'damaged link being used' },

@@ -39,6 +39,7 @@
 30. **Small plots refused for no reason.** On a 26 by 28 m plot the tool said no tower fits. One does, with the garden round two sides. Our search only used one. *Caught:* by comparing 192 plot and road sizes with brute force, after a hand example in a test turned out wrong twice. It is now within 0.6% of brute force on every size compared. *Rule:* test the edges of a search, not only the case it was written for.
 31. **Three wrong examples in one test.** Plots of 26, 29 by 40 and 29 m were written down as "trees decide here" without trying to beat them. Each had a better layout. *Caught:* by the test each time. *Rule:* for an example about a maximum, work out the bound first (here: plot minus 24 by 24 m), then pick the size.
 32. **A drag test that dragged nothing.** The 3D drag measurement reported a perfect frame rate, but the mouse had missed the corner. *Caught:* the floor area never changed. *Rule:* a speed test also prints proof that the work happened.
+33. **"Every break caught" was written before the run had finished.** The notes were committed with that line while the break runner was still going. It then missed one: the test for a road that is only wide enough in the plan also had a narrow far end, which refused the tower by itself. *Caught:* by waiting for the result before reporting. *Rule:* a claim goes into the notes after its output, not before. Mistake 21 again.
 
 ## What failed or stayed closed
 

@@ -52,8 +52,10 @@ test('catches a planned road that takes no land, or distances measured from the 
 });
 
 test('catches a tower allowed on a road that is only wide enough in the plan', () => {
-  const narrow = site({ sides: [road(9.9, 9.9, 16), neighbour, neighbour, neighbour] });
-  assert.equal(study(narrow).tower.whyNot, 'road');
+  // The far end is left unknown, so only the width itself can refuse the tower.
+  const narrow = (today: number) => study(site({ sides: [road(today, null, 16), neighbour, neighbour, neighbour] })).tower;
+  assert.equal(narrow(9.9).whyNot, 'road');
+  assert.notEqual(narrow(10).most, null);
   // The size steps of the zone do count the planned width. Plan clause 36 says so.
   const office = (planned: 16 | null) => capOf(site({ use: 'office', station: false, sides: [road(11, 11, planned), neighbour, neighbour, neighbour] }), 'tower', new Set());
   assert.deepEqual(office(null), { limit: 'bigBuildingRoad', area: 10000 });
