@@ -163,6 +163,8 @@ async function start() {
     $('plot').hidden = $('facts').hidden = $('copy').hidden = !ok;
     $('area').textContent = m2(size);
     $('thai').textContent = thaiArea(size);
+    // Only the sample outline was looked up on the city's map (D1).
+    $('zone').textContent = sample ? `${ZONE.name}, confirmed` : 'Not confirmed here';
     const given = result ? areaOf(result.given) : 0;
     $('lost').hidden = given < 0.5;
     $('given').textContent = m2(given);

@@ -5,6 +5,7 @@ Each one: the call, the reason, what was rejected, what would change it. "Mine" 
 ## D1. Zone: Y.10 ships (mine, 17 December, 19:35)
 - **Call:** Y.10, near Sukhumvit 39. Devdatta ended the wait for a P.3 plot before the 21:00 cutoff. They check the sample plot on the city's map. Until they confirm it, the page says "Not confirmed here".
 - **P.3 stays in the same table** and in the tests, so the switch remains one line of data.
+- **Confirmed, 17 December, about 21:10:** Devdatta checked the sample plot on the city's map. It is Y.10. The page says so for that outline only. Any other outline still says "Not confirmed here".
 
 What this replaces:
 - **Call:** P.3. If no real P.3 plot is found on the city map by 21:00 on 17 December, ship Y.10 near Sukhumvit 39. The first cutoff was 18:41; Devdatta moved it the same evening.
@@ -129,7 +130,7 @@ Where the law is silent, our calls, labelled on the page:
 - **A tower still needs 10 m of road today** (Reg. 33 clause 2). Clause 36 speaks of lines and distances, not of the road a fire engine drives on. In 2024 the city's planning director said permits look at the width that exists, about a planned road in the draft plan (opt-news.com/news/40701). Rejected: the planned width.
 - **Half of the widening comes from each side.** The same statement puts the line 8 m from the centre of a 16 m planned road.
 
-The width today, 12 m, is from the Watthana district office's street list, read in a search result because the city's site refuses automated requests. A valuer's note of 2013 says 10 to 12 m, and gives the same road number (area.co.th, notice 69/2556). Devdatta should look at the list once.
+The width today, 12 m, is from the Watthana district office's street list, read in a search result because the city's site refuses automated requests. A valuer's note of 2013 says 10 to 12 m, and gives the same road number (area.co.th, notice 69/2556). Devdatta confirmed the 12 m on 17 December.
 
 ## D27. What other applicants published (mine)
 Devdatta asked another Claude session to look at what other applicants have put online for this task. It read about 70 public READMEs and opened a few live tools. No code was taken, and this session has not opened any of them. Two things came out of it:
