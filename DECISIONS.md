@@ -145,3 +145,10 @@ Devdatta says this in the write up too.
 
 ## Open
 - The real plot: its corners, road and zone.
+
+## D29. What goes public (Devdatta's call, 19 December, 02:30)
+- **Call:** the repository is public without the `law/` folder. PLAN.md names each document and clause, so a reader can find them.
+- **Reason:** 19 MB, and some files are ASA copies that may not be ours to republish.
+- **Rejected:** pushing the PDFs too.
+- **Also:** the live page stays on the version that says "Not confirmed here" for the zone everywhere. The repository has one more commit that says "Y.10, confirmed" on the sample outline only.
+- **Would change it:** Devdatta asks for the deploy.
